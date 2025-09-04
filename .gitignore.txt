@@ -1,0 +1,32 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+
+# Build Folders
+bin/
+obj/
+out/
+
+# ASP.NET Core / .NET
+appsettings.Development.json
+appsettings.Local.json
+*.db
+*.log
+wwwroot/lib/
+
+# Rider IDE
+.idea/
+
+# Node / npm
+node_modules/
+npm-debug.log
+
+# Others
+*.DS_Store
+*.env
+*.tmp

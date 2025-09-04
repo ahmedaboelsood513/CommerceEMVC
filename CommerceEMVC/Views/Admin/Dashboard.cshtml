@@ -1,0 +1,105 @@
+﻿@model CommerceEMVC.Models.AdminDashboardViewModel
+
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<a asp-action="DownloadDashboardPdf" class="btn btn-danger mb-3">
+    <i class="bi bi-file-earmark-pdf"></i> Download PDF
+</a>
+
+<h2>Admin Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white p-3">
+            <h5>Total Products</h5>
+            <h3>@Model.TotalProducts</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white p-3">
+            <h5>Total Orders</h5>
+            <h3>@Model.TotalOrders</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-white p-3">
+            <h5>Total Revenue</h5>
+            <h3>@Model.TotalRevenue.ToString("C")</h3>
+        </div>
+    </div>
+</div>
+
+<h4>Recent Products</h4>
+<div class="row mb-4">
+    @foreach (var p in Model.RecentProducts)
+    {
+        <div class="col-md-3">
+            <div class="card">
+                <img src="~/images/@p.Image" class="card-img-top" />
+                <div class="card-body">
+                    <h5>@p.Name</h5>
+                    <p>@p.Price.ToString("C")</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h4>Recent Cart Items</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>User</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in Model.RecentCartItems)
+        {
+            <tr>
+                <td>@o.ProductName</td>
+                <td>@o.Price.ToString("C")</td>
+                <td>@o.Quantity</td>
+                <td>@o.UserId</td>
+                <td>@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4>Notifications</h4>
+<ul>
+    @foreach (var n in Model.Notifications)
+    {
+        <li>@n.Title - @n.Message (@n.CreatedAt.ToString("dd/MM/yyyy HH:mm"))</li>
+    }
+</ul>
+
+<h4>Sales Chart</h4>
+<canvas id="salesChart" height="100"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var ctx = document.getElementById('salesChart').getContext('2d');
+        var salesChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.RecentCartItems.Select(c => "Item " + c.Id))),
+                datasets: [{
+                    label: 'Item Total',
+                    data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.RecentCartItems.Select(c => c.Price * c.Quantity))),
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+}
+ 

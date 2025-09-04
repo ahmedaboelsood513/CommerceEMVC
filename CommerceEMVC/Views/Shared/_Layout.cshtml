@@ -1,0 +1,211 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CommerceEMVC</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        /* Fonts & General */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.95rem;
+            background-color: #f5f6fa;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            width: 220px;
+            position: fixed;
+            top: 0;
+            left: -220px;
+            height: 100%;
+            background: #fff;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            padding-top: 60px;
+        }
+
+            #sidebar.active {
+                left: 0;
+            }
+
+            #sidebar .nav-link {
+                color: #333;
+                font-weight: 500;
+                padding: 10px 15px;
+            }
+
+                #sidebar .nav-link:hover {
+                    background-color: #e9ecef;
+                    border-radius: 5px;
+                }
+
+        /* Navbar */
+        .navbar-nav .nav-link.active {
+            font-weight: bold;
+            color: #0d6efd !important;
+        }
+
+        .navbar-nav .dropdown-menu {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        
+        .cart-badge.animate, .notif-badge.animate {
+            animation: pop 0.3s;
+        }
+
+        /* Hover table rows */
+        table tbody tr:hover {
+            background-color: rgba(0,123,255,0.05);
+        }
+
+        /* Sidebar toggle button */
+        #sidebarToggle {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm fixed-top">
+        <div class="container-fluid">
+            <button class="btn btn-outline-secondary me-2" id="sidebarToggle">☰</button>
+            <a class="navbar-brand fw-bold" href="/">CommerceE-MVC</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Left navigation -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewData["ActivePage"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                   
+                </ul>
+
+                <!-- Right navigation -->
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <!-- Search -->
+                    <li class="nav-item me-3">
+                        <form class="d-flex" asp-controller="Home" asp-action="Search" method="get">
+                            <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search..." aria-label="Search">
+                            <button class="btn btn-outline-primary btn-sm" type="submit">Search</button>
+                        </form>
+                    </li>
+
+                    <!-- Cart -->
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" asp-controller="Cart" asp-action="Index">
+                            🛒 Cart
+                            <span id="cartBadge" class="badge bg-primary position-absolute top-0 start-100 translate-middle rounded-pill @( (ViewBag.CartAnimate ?? false) ? "animate" : "")">
+                                @(ViewBag.CartCount ?? 0)
+                            </span>
+                        </a>
+                    </li>
+
+                    <!-- Notifications for Admin only -->
+                    @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item dropdown me-3">
+                            <a class="nav-link dropdown-toggle position-relative" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                🔔 Notifications
+                                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill notif-badge @( (ViewBag.NotifAnimate ?? false) ? "animate" : "")">
+                                    @(ViewBag.NotificationsCount ?? 0)
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notifDropdown">
+                                @if (ViewBag.Notifications != null && ViewBag.Notifications.Count > 0)
+                                {
+                                    @foreach (var notif in ViewBag.Notifications)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <strong>@notif.Title:</strong> @notif.Message
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li><span class="dropdown-item text-muted">No notifications</span></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+
+                    <!-- User dropdown -->
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="~/images/default-user.png" class="rounded-circle border me-2" width="35" />
+                                @User.Identity.Name
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">Profile</a></li>
+                                <li><a class="dropdown-item" asp-controller="Account" asp-action="Settings">Settings</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item">Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Login</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Register</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <ul class="nav flex-column p-2">
+            @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+            {
+                <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Panel</a></li>
+            }
+        </ul>
+    </div>
+
+    <!-- Body -->
+    <div class="container mt-5 pt-4">
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-top footer text-muted mt-4 py-3">
+        <div class="container text-center">
+            &copy; 2025 - CommerceEMVC - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar toggle
+        document.getElementById("sidebarToggle").addEventListener("click", function() {
+            document.getElementById("sidebar").classList.toggle("active");
+        });
+
+        // Animate cart badge
+        const cartBadge = document.getElementById("cartBadge");
+        if(cartBadge){ cartBadge.classList.add("animate"); setTimeout(()=>cartBadge.classList.remove("animate"), 500); }
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
